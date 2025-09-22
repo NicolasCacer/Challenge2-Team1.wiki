@@ -4,43 +4,43 @@
 
 ```
 @startuml
-skinparam componentStyle rectangle
+title Arquitectura IoT – Monitoreo de Taludes
 
-package "Sensores" {
-  [Sensor de Humedad\n(Capacitivo)]
-  [Sensor de Inclinación y Vibración\n(MPU6050 - Acelerómetro)]
+package "Capa de Percepción" {
+  [Sensor Inclinación]
+  [Sensor Humedad]
+  [Sensor Vibración]
+  [Sensor Lluvia]
+  [Sirena]
+  [LED]
 }
 
-[Microcontrolador\nESP32]
-
-package "Lógica de Fusión" {
-  [Algoritmo de Evaluación\n(Condiciones de alerta)]
+package "Capa de Procesamiento (Edge)" {
+  [ESP32]
+  [Servidor Web Embebido]
+  [Lógica de Fusión]
 }
 
-package "Salidas in situ" {
-  [Buzzer]
-  [Luz LED]
-  [Pantalla LCD/OLED]
+package "Capa de Red" {
+  [Router WLAN Alcaldía]
 }
 
-[Fuente de Energía\n(Batería / Adaptador)]
+package "Capa de Aplicación" {
+  [Tablero Web en PC/Móvil]
+  [Usuario Autoridad Local]
+}
 
-' Conexiones Sensores → Microcontrolador
-[Sensor de Humedad\n(Capacitivo)] --> [Microcontrolador\nESP32]
-[Sensor de Inclinación y Vibración\n(MPU6050 - Acelerómetro)] --> [Microcontrolador\nESP32]
-
-' Microcontrolador → Lógica → Actuadores
-[Microcontrolador\nESP32] --> [Algoritmo de Evaluación\n(Condiciones de alerta)]
-[Algoritmo de Evaluación\n(Condiciones de alerta)] --> [Buzzer]
-[Algoritmo de Evaluación\n(Condiciones de alerta)] --> [Luz LED]
-[Algoritmo de Evaluación\n(Condiciones de alerta)] --> [Pantalla LCD/OLED]
-
-' Fuente de Energía → MCU y Actuadores
-[Fuente de Energía\n(Batería / Adaptador)] --> [Microcontrolador\nESP32]
-[Fuente de Energía\n(Batería / Adaptador)] --> [Buzzer]
-[Fuente de Energía\n(Batería / Adaptador)] --> [Luz LED]
-[Fuente de Energía\n(Batería / Adaptador)] --> [Pantalla LCD/OLED]
-
+[Sensor Inclinación] --> [ESP32]
+[Sensor Humedad] --> [ESP32]
+[Sensor Vibración] --> [ESP32]
+[Sensor Lluvia] --> [ESP32]
+[ESP32] --> [Servidor Web Embebido]
+[ESP32] --> [Lógica de Fusión]
+[ESP32] --> [Router WLAN Alcaldía]
+[Lógica de Fusión] --> [Sirena]
+[Lógica de Fusión] --> [LED]
+[Router WLAN Alcaldía] --> [Tablero Web en PC/Móvil]
+[Usuario Autoridad Local] --> [Tablero Web en PC/Móvil]
 @enduml
 ```
 
