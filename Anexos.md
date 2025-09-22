@@ -108,7 +108,7 @@ participant "Microcontrolador\n(Lógica de fusión)" as MCU
 participant "Actuadores\n(Buzzer/Luz/Pantalla)" as Actuadores
 
 Usuario -> Sensores : Inicia monitoreo
-Sensores -> MCU : Enviar datos de inclinación, humedad, vibración
+Sensores -> MCU : Enviar datos de inclinación, humedad, vibración y lluvia
 MCU -> MCU : Evaluar condiciones críticas
 
 alt 2 o más condiciones críticas
