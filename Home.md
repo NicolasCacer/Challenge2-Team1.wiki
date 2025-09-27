@@ -1,5 +1,3 @@
-# Monitor IoT de Taludes – Home
-
 Bienvenido a la documentación del Proyecto Monitor IoT de Taludes, desarrollado en el marco del Challenge IoT 2025-2 de la Facultad de Ingeniería de la Universidad de La Sabana.
 
 ## Contexto del Reto
