@@ -212,12 +212,9 @@ Se integran los siguientes componentes:
 * Actuadores: LEDs (verde/rojo), buzzer piezoeléctrico, pantalla LCD 16x2.
 * Plataforma: ESP32, con soporte I2C (MPU6050 y LCD) y ADC (humedad/lluvia).
 
-Arquitectura multitarea: 3 tareas FreeRTOS (sensores, procesamiento, servidor web) para garantizar lecturas precisas y actualización de la UI sin bloqueos.
-
 <p><strong>Arquitectura multitarea:</strong> 3 tareas FreeRTOS (sensores, procesamiento, servidor web) para garantizar lecturas precisas y actualización de la UI sin bloqueos.</p>
 </li></li>
 </ul></ul>
-<hr><hr>
 <h2>Estructura del Código</h2>
 <pre><code class="language-cpp">/* Proyecto: Monitor IoT de Taludes
    Microcontrolador: ESP32
