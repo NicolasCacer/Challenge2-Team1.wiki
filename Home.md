@@ -1,4 +1,19 @@
-Welcome to the Challenge2-Team1 wiki!
+# Monitor IoT de Taludes – Wiki
+
+Bienvenido a la documentación del **Proyecto Monitor IoT de Taludes**, desarrollado en el marco del **Challenge IoT 2025-2** de la Universidad de La Sabana. Este proyecto responde a la necesidad crítica de monitoreo temprano de deslizamientos de tierra en la región **Sabana Centro-Cundinamarca**, específicamente en zonas de alto riesgo como Tabio, Cajicá y La Alquería, donde fuertes precipitaciones han generado múltiples deslizamientos con impacto directo en viviendas y vías locales:contentReference[oaicite:0]{index=0}.
+
+El sistema propuesto combina **sensado en tiempo real**, **lógica de fusión de múltiples variables** y **alertas inmediatas** para proteger a las comunidades y permitir la intervención temprana de las autoridades locales. Entre sus características principales se incluyen:
+
+- **Sensado ambiental y estructural**: medición de inclinación del talud, vibraciones (MPU6050), humedad del suelo y precipitación de lluvia.
+- **Lógica de fusión ponderada**: combina al menos tres señales independientes para generar alertas válidas y diferenciadas (preventiva o de emergencia).
+- **Alarmas locales**: LEDs, buzzer y pantalla LCD para notificación inmediata “in situ”.
+- **Dashboard web local**: servidor embebido en el ESP32 con autenticación, visualización de estado en tiempo real, histórico de mediciones y exportación a CSV, accesible solo desde la WLAN de la Alcaldía.
+- **Arquitectura multitarea con FreeRTOS**: tres tareas dedicadas a sensado, procesamiento de datos y servicio web, asegurando precisión y eficiencia en la adquisición y procesamiento de señales críticas.
+- **Protección de variables compartidas**: uso de mutex para evitar conflictos de acceso en tareas concurrentes del ESP32.
+
+Esta wiki describe en detalle la **motivación**, la **arquitectura del sistema**, el **desarrollo del prototipo**, la **configuración experimental**, los **resultados obtenidos**, y provee **código fuente documentado** junto con los diagramas de hardware y software. El objetivo es ofrecer una guía completa para la implementación, validación y escalamiento de sistemas IoT de monitoreo de taludes en entornos de alto riesgo.
+
+
 
 # Referencias
 
