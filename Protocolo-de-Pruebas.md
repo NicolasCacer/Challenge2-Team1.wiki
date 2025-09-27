@@ -380,7 +380,8 @@ La validación previa en Wokwi permitió detectar ajustes en el mapeo de pines y
 Para la implementación física se utilizó un **ESP32 Devkit V1**, conectado a los siguientes elementos:
 
 - Sensor de movimiento e inclinación MPU6050 (módulo HW-080).  
-- Sensor de humedad de suelo HW-080.  
+- Sensor de humedad de suelo HW-080.
+- Sensor de lluvia MH-RD
 - Pantalla LCD 16x2 mediante interfaz paralela.  
 - LEDs indicadores (Normal, Preventivo, Emergencia).  
 - Buzzer piezoeléctrico.  
