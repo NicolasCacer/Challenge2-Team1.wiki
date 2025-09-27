@@ -1,7 +1,7 @@
 Bienvenido a la documentación del Proyecto Monitor IoT de Taludes, desarrollado en el marco del Challenge IoT 2025-2 de la Facultad de Ingeniería de la Universidad de La Sabana.
 
 ## Contexto del Reto
-En la región Sabana Centro-Cundinamarca, eventos recientes de fuertes precipitaciones han provocado deslizamientos de tierra que afectaron viviendas, vías y dejaron numerosas familias damnificadas:contentReference[oaicite:0]{index=0}. Ante esta situación, se hace indispensable la detección temprana de inestabilidad en taludes para proteger vidas y minimizar daños.
+En la región Sabana Centro-Cundinamarca, eventos recientes de fuertes precipitaciones han provocado deslizamientos de tierra que afectaron viviendas, vías y dejaron numerosas familias damnificadas. Ante esta situación, se hace indispensable la detección temprana de inestabilidad en taludes para proteger vidas y minimizar daños.
 
 El reto consistió en diseñar un sistema IoT funcional capaz de:
 
