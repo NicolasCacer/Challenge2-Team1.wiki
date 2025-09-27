@@ -1,17 +1,48 @@
-# Monitor IoT de Taludes – Wiki
+# Monitor IoT de Taludes – Home
 
-Bienvenido a la documentación del **Proyecto Monitor IoT de Taludes**, desarrollado en el marco del **Challenge IoT 2025-2** de la Universidad de La Sabana. Este proyecto responde a la necesidad crítica de monitoreo temprano de deslizamientos de tierra en la región **Sabana Centro-Cundinamarca**, específicamente en zonas de alto riesgo como Tabio, Cajicá y La Alquería, donde fuertes precipitaciones han generado múltiples deslizamientos con impacto directo en viviendas y vías locales:contentReference[oaicite:0]{index=0}.
+Bienvenido a la documentación del Proyecto Monitor IoT de Taludes, desarrollado en el marco del Challenge IoT 2025-2 de la Facultad de Ingeniería de la Universidad de La Sabana.
 
-El sistema propuesto combina **sensado en tiempo real**, **lógica de fusión de múltiples variables** y **alertas inmediatas** para proteger a las comunidades y permitir la intervención temprana de las autoridades locales. Entre sus características principales se incluyen:
+## Contexto del Reto
+En la región Sabana Centro-Cundinamarca, eventos recientes de fuertes precipitaciones han provocado deslizamientos de tierra que afectaron viviendas, vías y dejaron numerosas familias damnificadas:contentReference[oaicite:0]{index=0}. Ante esta situación, se hace indispensable la detección temprana de inestabilidad en taludes para proteger vidas y minimizar daños.
 
-- **Sensado ambiental y estructural**: medición de inclinación del talud, vibraciones (MPU6050), humedad del suelo y precipitación de lluvia.
-- **Lógica de fusión ponderada**: combina al menos tres señales independientes para generar alertas válidas y diferenciadas (preventiva o de emergencia).
-- **Alarmas locales**: LEDs, buzzer y pantalla LCD para notificación inmediata “in situ”.
-- **Dashboard web local**: servidor embebido en el ESP32 con autenticación, visualización de estado en tiempo real, histórico de mediciones y exportación a CSV, accesible solo desde la WLAN de la Alcaldía.
-- **Arquitectura multitarea con FreeRTOS**: tres tareas dedicadas a sensado, procesamiento de datos y servicio web, asegurando precisión y eficiencia en la adquisición y procesamiento de señales críticas.
-- **Protección de variables compartidas**: uso de mutex para evitar conflictos de acceso en tareas concurrentes del ESP32.
+El reto consistió en diseñar un sistema IoT funcional capaz de:
 
-Esta wiki describe en detalle la **motivación**, la **arquitectura del sistema**, el **desarrollo del prototipo**, la **configuración experimental**, los **resultados obtenidos**, y provee **código fuente documentado** junto con los diagramas de hardware y software. El objetivo es ofrecer una guía completa para la implementación, validación y escalamiento de sistemas IoT de monitoreo de taludes en entornos de alto riesgo.
+- Medir en tiempo real variables críticas: inclinación del talud, vibración, humedad del suelo y precipitación.
+- Combinar estas señales mediante una lógica de fusión ponderada para generar alertas válidas.
+- Emitir alertas locales inmediatas y mostrar información en un tablero web accesible a las autoridades locales dentro de la WLAN de la zona.
+
+## Objetivo de la Wiki
+Esta wiki documenta todo el proceso de desarrollo del prototipo funcional, incluyendo:
+
+- Resumen general: motivación, justificación y estructura de la documentación.
+- Solución propuesta: restricciones de diseño, arquitectura del sistema, criterios de diseño y diagramas UML.
+- Implementación del código fuente: estructura, FreeRTOS, tareas concurrentes, lógica de fusión y dashboard web.
+- Configuración experimental y resultados: pruebas de funcionamiento, análisis de datos y autoevaluación del protocolo de pruebas.
+- Conclusiones y aprendizajes: retos enfrentados, mejoras futuras y reflexiones del equipo.
+- Anexos: códigos, diagramas, datasheets y documentos de apoyo.
+
+## Enlaces a las secciones principales de la Wiki
+- [Home](https://github.com/NicolasCacer/Challenge2-Team1/wiki/Home)  
+- [Anexos](https://github.com/NicolasCacer/Challenge2-Team1/wiki/Anexos)  
+- [Conclusiones](https://github.com/NicolasCacer/Challenge2-Team1/wiki/Conclusiones)  
+- [Protocolo de Pruebas](https://github.com/NicolasCacer/Challenge2-Team1/wiki/Protocolo-de-Pruebas)  
+- [Resultados y Análisis](https://github.com/NicolasCacer/Challenge2-Team1/wiki/Resultados-y-Analisis)  
+- [Resumen Proyecto IoT](https://github.com/NicolasCacer/Challenge2-Team1/wiki/Resumen-Proyecto-IoT)  
+- [Solución Propuesta](https://github.com/NicolasCacer/Challenge2-Team1/wiki/Soluci%C3%B3n-Propuesta)
+
+## Resumen del Sistema
+El prototipo utiliza un ESP32 como controlador principal, integrado con:
+
+- Sensores: MPU6050 para inclinación y vibración, sensores de humedad y lluvia.
+- Actuadores: LEDs, buzzer y LCD para alertas locales.
+- Servidor web embebido: dashboard con autenticación, histórico de datos y exportación CSV.
+- Arquitectura multitarea (FreeRTOS): tres tareas principales para sensado, procesamiento y servicio web, con mutex para protección de variables compartidas y gestión eficiente de la concurrencia.
+- Lógica de fusión: pondera señales de distintos sensores para generar alertas preventivas y de emergencia.
+
+El sistema está diseñado para ser modular, escalable y autónomo, permitiendo monitoreo constante de taludes y facilitando la toma de decisiones rápidas por parte de las autoridades locales.
+
+Navega por las secciones de la wiki utilizando los enlaces anteriores para profundizar en el desarrollo, implementación y validación del prototipo.
+
 
 
 
