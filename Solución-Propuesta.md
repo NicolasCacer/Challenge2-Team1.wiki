@@ -2,7 +2,7 @@
 
 Técnicas:
 - Microcontrolador permitido: ESP32 Devkit V1 (otras plataformas como Raspberry Pi están descartadas por las restricciones del challenge) [10].  
-- Señales mínimas requeridas: inclinación (MPU6050), humedad del suelo (HW-080) y vibración (SW-420). Sensor de lluvia (YL-83) opcional [10], [11].  
+- Señales mínimas requeridas: inclinación (MPU6050), humedad del suelo (HW-080) y vibración (SW-420). Sensor de lluvia (MH-RD)  [10], [11].  
 - Notificación local obligatoria: buzzer y LEDs, más LCD 16x2 para visualización de estados en tiempo real [10], [11].  
 - Uso de comunicación por red (WiFi) opcional únicamente para dashboard web local; la operación crítica de alertas debe funcionar de manera autónoma sin depender de Internet [9].  
 
@@ -33,7 +33,7 @@ Diagrama de bloques de hardware y software:
 <img width="1014" height="475" alt="image" src="https://github.com/user-attachments/assets/5144b707-6b9e-4000-82fa-0a490e8c7724" />
 
 Descripción:
-- Sensores: MPU6050 para inclinación y vibración, HW-080 para humedad de suelo, YL-83 opcional para lluvia [10], [11].  
+- Sensores: MPU6050 para inclinación y vibración, HW-080 para humedad de suelo, MH-RD para lluvia [10], [11].  
 - Microcontrolador: ESP32 Devkit V1, ejecutando multitarea con FreeRTOS (sensorTask, processingTask y webTask) y aplicando lógica de fusión de señales [9].  
 - Actuadores: buzzer y LEDs para alertas físicas, LCD 16x2 para visualización en tiempo real [10], [11].  
 - Alimentación: batería recargable o adaptador regulado [2], [3].  
