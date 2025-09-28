@@ -157,11 +157,12 @@ Se integran los siguientes componentes:
 * Actuadores: LEDs (verde/rojo), buzzer piezoeléctrico, pantalla LCD 16x2.
 * Plataforma: ESP32, con soporte I2C (MPU6050 y LCD) y ADC (humedad/lluvia).
 
-<p><strong>Arquitectura multitarea:</strong> 3 tareas FreeRTOS (sensores, procesamiento, servidor web) para garantizar lecturas precisas y actualización de la UI sin bloqueos.</p>
-</li></li>
-</ul></ul>
-<h2>Estructura del Código</h2>
-<pre><code class="language-cpp">/* Proyecto: Monitor IoT de Taludes
+**Arquitectura multitarea:** 3 tareas FreeRTOS (sensores, procesamiento, servidor web) para garantizar lecturas precisas y actualización de la UI sin bloqueos [13].
+
+## Estructura del Código
+
+```cpp
+/* Proyecto: Monitor IoT de Taludes
    Microcontrolador: ESP32
    Funcionalidad:
      - Sensado: inclinación, vibración, humedad, lluvia
@@ -170,177 +171,118 @@ Se integran los siguientes componentes:
      - Dashboard web con histórico y export CSV
      - Arquitectura con FreeRTOS: 3 tareas
 */
-</code></pre>
-<ul>
-<li>
-<p><code inline="">sensorTask</code>: lectura periódica de sensores (MPU6050, humedad, lluvia) → <strong>alta prioridad</strong>.</p>
-</li>
-<li>
-<p><code inline="">processingTask</code>: cálculo de fusión de métricas y activación de alertas → <strong>prioridad media</strong>.</p>
-</li>
-<li>
-<p><code inline="">webTask</code>: servidor HTTP y dashboard web → <strong>prioridad baja</strong>, ejecutándose en core separado.</p>
-</li>
-</ul>
-<hr>
-<h2>FreeRTOS y Diseño Concurrente</h2>
-<h3>Creación de tareas:</h3>
-<pre><code class="language-cpp">// xTaskCreatePinnedToCore(función, "Nombre", stackBytes, parámetros, prioridad, handle, core)
+````
+
+* `sensorTask`: lectura periódica de sensores (MPU6050, humedad, lluvia) → **alta prioridad**.
+* `processingTask`: cálculo de fusión de métricas y activación de alertas → **prioridad media**.
+* `webTask`: servidor HTTP y dashboard web → **prioridad baja**, ejecutándose en core separado.
+
+---
+
+## FreeRTOS y Diseño Concurrente
+
+### Creación de tareas
+
+```cpp
+// xTaskCreatePinnedToCore(función, "Nombre", stackBytes, parámetros, prioridad, handle, core)
 xTaskCreatePinnedToCore(sensorTask, "SensorTask", 4096, NULL, 3, NULL, 1);       // Core 1, prioridad alta
 xTaskCreatePinnedToCore(processingTask, "ProcessingTask", 8192, NULL, 2, NULL, 1); // Core 1, prioridad media
 xTaskCreatePinnedToCore(webTask, "WebTask", 12288, NULL, 1, NULL, 0);            // Core 0, prioridad baja
-</code></pre>
-<p><strong>Justificación de los bytes de stack:</strong></p>
-<ul>
-<li>
-<p><code inline="">4096B</code> para sensores: lectura periódica de I2C y ADC, buffers pequeños.</p>
-</li>
-<li>
-<p><code inline="">8192B</code> para procesamiento: cálculos de fusión y alertas, buffers de histórico, lógica condicional.</p>
-</li>
-<li>
-<p><code inline="">12288B</code> para web: JSON grande, manejo de Chart.js y rutas HTTP → requiere stack amplio.</p>
-</li>
-</ul>
-<blockquote>
-<p>Los valores fueron <strong>estimados</strong> considerando consumo de memoria de bibliotecas y margen de seguridad ante overflows.</p>
-</blockquote>
-<h3>Mutex para protección de variables compartidas:</h3>
-<pre><code class="language-cpp">portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
-</code></pre>
-<ul>
-<li>
-<p>Protege <code inline="">humedadPct</code>, <code inline="">lluviaPct</code>, <code inline="">fusedScore</code>, <code inline="">ultimoX/Y</code> y <code inline="">history</code> durante lecturas concurrentes.</p>
-</li>
-</ul>
-<hr>
-<h2>Lógica de Fusión</h2>
-<ul>
-<li>
-<p>Cada métrica se normaliza frente a su umbral de emergencia.</p>
-</li>
-<li>
-<p>Se pondera según importancia:</p>
-</li>
-</ul>
+```
 
-Sensor | Peso
--- | --
-Movimiento | 0.40
-Inclinación | 0.25
-Humedad | 0.20
-Lluvia | 0.15
+**Justificación de los bytes de stack:**
 
+* `4096B` para sensores: lectura periódica de I2C y ADC, buffers pequeños.
+* `8192B` para procesamiento: cálculos de fusión y alertas, buffers de histórico, lógica condicional.
+* `12288B` para web: JSON grande, manejo de Chart.js y rutas HTTP → requiere stack amplio.
 
-<ul>
-<li>
-<p>Score final (<code inline="">fusedScore</code>) se compara con:</p>
-</li>
-</ul>
-<pre><code class="language-cpp">FUSION_UMBRAL_PREVENTIVO = 0.35
+> Los valores fueron **estimados** considerando consumo de memoria de bibliotecas y margen de seguridad ante overflows.
+
+### Mutex para protección de variables compartidas
+
+```cpp
+portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+```
+
+* Protege `humedadPct`, `lluviaPct`, `fusedScore`, `ultimoX/Y` y `history` durante lecturas concurrentes.
+
+---
+
+## Lógica de Fusión
+
+* Cada métrica se normaliza frente a su umbral de emergencia.
+* Se pondera según importancia:
+
+| Sensor      | Peso |
+| ----------- | ---- |
+| Movimiento  | 0.40 |
+| Inclinación | 0.25 |
+| Humedad     | 0.20 |
+| Lluvia      | 0.15 |
+
+* Score final (`fusedScore`) se compara con:
+
+```cpp
+FUSION_UMBRAL_PREVENTIVO = 0.35
 FUSION_UMBRAL_EMERGENCIA = 0.75
-</code></pre>
-<ul>
-<li>
-<p><strong>Override</strong>: si ≥2 sensores exceden el umbral de emergencia, se activa alerta inmediata.</p>
-</li>
-</ul>
-<hr>
-<h2>Tareas FreeRTOS</h2>
-<h3><code inline="">sensorTask</code></h3>
-<ul>
-<li>
-<p>Frecuencia: 10 Hz (lectura MPU) y 1 Hz (humedad/lluvia).</p>
-</li>
-<li>
-<p>Guarda lecturas en buffers circulares para suavizado.</p>
-</li>
-<li>
-<p>Protege acceso a variables compartidas con <code inline="">portENTER_CRITICAL(&amp;mux)</code> / <code inline="">portEXIT_CRITICAL(&amp;mux)</code>.</p>
-</li>
-</ul>
-<h3><code inline="">processingTask</code></h3>
-<ul>
-<li>
-<p>Frecuencia: 1 Hz.</p>
-</li>
-<li>
-<p>Calcula métricas normalizadas y puntaje fusionado.</p>
-</li>
-<li>
-<p>Activa/desactiva LEDs y buzzer según nivel de alerta.</p>
-</li>
-<li>
-<p>Actualiza LCD y almacena histórico en buffer circular protegido por mutex.</p>
-</li>
-</ul>
-<h3><code inline="">webTask</code></h3>
-<ul>
-<li>
-<p>Core 0, prioridad baja para no afectar lectura/calculo.</p>
-</li>
-<li>
-<p>Maneja servidor HTTP con autenticación y rutas:</p>
-<ul>
-<li>
-<p><code inline="">/status</code>: JSON de sensores y alertas.</p>
-</li>
-<li>
-<p><code inline="">/silence</code>: silenciar buzzer.</p>
-</li>
-<li>
-<p><code inline="">/download</code>: export CSV histórico.</p>
-</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h2>Dashboard Web</h2>
-<ul>
-<li>
-<p>Página HTML/JS/CSS incluida como literal en C++.</p>
-</li>
-<li>
-<p><strong>Cards</strong> dinámicas muestran valores de humedad, lluvia, ángulo θ, vibración y puntaje de fusión.</p>
-</li>
-<li>
-<p>Gráficos generados con <strong>Chart.js</strong>, con zoom/pan.</p>
-</li>
-<li>
-<p>Auto refresco cada segundo usando <code inline="">/status</code>.</p>
-</li>
-<li>
-<p>Botones: silenciar alarma, reset view, export CSV.</p>
-</li>
-</ul>
-<hr>
-<h2>Calibración de Sensores</h2>
-<ul>
-<li>
-<p><code inline="">calibrarSensores()</code>: obtiene 500 muestras de acelerómetro y giroscopio para calcular offsets.</p>
-</li>
-<li>
-<p>Evita bias inicial del MPU6050.</p>
-</li>
-<li>
-<p>Delay de 2 ms entre muestras para no saturar el bus I2C (~500 Hz).</p>
-</li>
-</ul>
-<hr>
-<h2>Resumen FreeRTOS y Concurrencia</h2>
-<ul>
-<li>
-<p>FreeRTOS permite <strong>ejecución concurrente</strong> en ESP32 dual-core.</p>
-</li>
-<li>
-<p>Tareas críticas (sensor + procesamiento) protegidas con mutex.</p>
-</li>
-<li>
-<p>WebTask de baja prioridad evita bloqueos.</p>
-</li>
-<li>
-<p>Buffers circulares y temporizadores garantizan <strong>lectura estable y continua</strong>.</p>
-</li>
+```
+
+* **Override**: si ≥2 sensores exceden el umbral de emergencia, se activa alerta inmediata.
+
+---
+
+## Tareas FreeRTOS
+
+### `sensorTask`
+
+* Frecuencia: 10 Hz (lectura MPU) y 1 Hz (humedad/lluvia).
+* Guarda lecturas en buffers circulares para suavizado.
+* Protege acceso a variables compartidas con `portENTER_CRITICAL(&mux)` / `portEXIT_CRITICAL(&mux)`.
+
+### `processingTask`
+
+* Frecuencia: 1 Hz.
+* Calcula métricas normalizadas y puntaje fusionado.
+* Activa/desactiva LEDs y buzzer según nivel de alerta.
+* Actualiza LCD y almacena histórico en buffer circular protegido por mutex.
+
+### `webTask`
+
+* Core 0, prioridad baja para no afectar lectura/cálculo.
+* Maneja servidor HTTP con autenticación y rutas:
+
+  * `/status`: JSON de sensores y alertas.
+  * `/silence`: silenciar buzzer.
+  * `/download`: export CSV histórico.
+
+---
+
+## Dashboard Web
+
+* Página HTML/JS/CSS incluida como literal en C++.
+* **Cards** dinámicas muestran valores de humedad, lluvia, ángulo θ, vibración y puntaje de fusión.
+* Gráficos generados con **Chart.js**, con zoom/pan.
+* Auto refresco cada segundo usando `/status`.
+* Botones: silenciar alarma, reset view, export CSV.
+
+---
+
+## Calibración de Sensores
+
+* `calibrarSensores()`: obtiene 500 muestras de acelerómetro y giroscopio para calcular offsets.
+* Evita bias inicial del MPU6050.
+* Delay de 2 ms entre muestras para no saturar el bus I2C (~500 Hz).
+
+---
+
+## Resumen FreeRTOS y Concurrencia
+
+* FreeRTOS permite **ejecución concurrente** en ESP32 dual-core [13].
+* Tareas críticas (sensor + procesamiento) protegidas con mutex.
+* WebTask de baja prioridad evita bloqueos.
+* Buffers circulares y temporizadores garantizan **lectura estable y continua**.
+
+
 
 ```
 /* ============================================================== 
