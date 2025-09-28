@@ -30,7 +30,7 @@ Temporales:
 
 Diagrama de bloques de hardware y software:
 
-<img width="716" height="453" alt="Diagrama de bloques" src="https://github.com/user-attachments/assets/33a0e9aa-cad3-4bbd-9bcb-7a195a641a45" />
+<img width="1014" height="475" alt="image" src="https://github.com/user-attachments/assets/0709d37b-52e2-40b8-a968-fd4676d6f5fc" />
 
 Descripción:
 - Sensores: MPU6050 para inclinación y vibración, HW-080 para humedad de suelo, YL-83 opcional para lluvia [10], [11].  
@@ -82,19 +82,19 @@ El sistema se divide en cinco módulos principales:
 
 ## Diagrama de Caso de Uso
 
-<img width="521" height="338" alt="Diagrama de caso de uso" src="https://github.com/user-attachments/assets/b866e8d0-8dd9-4793-a1d1-b2ebbb1068b1" />
+<img width="531" height="495" alt="Diagrama de Caso de Uso" src="https://github.com/user-attachments/assets/22063423-b353-491e-8b60-1b57c4b1f8ef" />
 
 ## Diagrama de Actividades
 
-<img width="391" height="587" alt="Diagrama de actividades" src="https://github.com/user-attachments/assets/d24c5717-ef45-4067-86cf-5ed3a34e5138" />
+<img width="458" height="533" alt="Diagrama de Actividades" src="https://github.com/user-attachments/assets/2f722082-9e33-4561-baa6-4b4d2adeab1a" />
 
 ## Diagrama de Secuencia
 
-<img width="889" height="443" alt="Diagrama de secuencia" src="https://github.com/user-attachments/assets/b200ea68-0988-4ac1-9c9c-092f1d5adb66" />
+<img width="1142" height="651" alt="Diagrama de Secuencia" src="https://github.com/user-attachments/assets/b318e788-0183-4a4a-a11f-6d02ba3c4851" />
 
 ## Diagrama de Componentes
 
-<img width="966" height="355" alt="Diagrama de componentes" src="https://github.com/user-attachments/assets/05fb33ce-1d8f-444c-ba39-f05dc64efe0f" />
+<img width="1312" height="402" alt="image" src="https://github.com/user-attachments/assets/d0873aa7-7b5d-44e3-9871-ce4e98f412be" />
 
 ---
 
