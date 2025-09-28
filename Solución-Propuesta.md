@@ -175,9 +175,11 @@ Se integran los siguientes componentes:
 
 ---
 
-## FreeRTOS y Diseño Concurrente
+## FreeRTOS y Diseño Concurrente en el Monitor IoT
 
-### Creación de tareas
+### 1. Creación de tareas y planificación
+
+En el código se utilizan **tres tareas principales** ejecutadas en distintos cores del ESP32, con prioridades diferenciadas para asegurar la concurrencia segura y eficiente:
 
 ```cpp
 // xTaskCreatePinnedToCore(función, "Nombre", stackBytes, parámetros, prioridad, handle, core)
@@ -186,23 +188,50 @@ xTaskCreatePinnedToCore(processingTask, "ProcessingTask", 8192, NULL, 2, NULL, 1
 xTaskCreatePinnedToCore(webTask, "WebTask", 12288, NULL, 1, NULL, 0);            // Core 0, prioridad baja
 ```
 
-**Justificación de los bytes de stack:**
+**Justificación de los tamaños de stack:**
 
-* `4096B` para sensores: lectura periódica de I2C y ADC, buffers pequeños.
-* `8192B` para procesamiento: cálculos de fusión y alertas, buffers de histórico, lógica condicional.
-* `12288B` para web: JSON grande, manejo de Chart.js y rutas HTTP → requiere stack amplio.
+* **4096B para sensorTask**: lectura periódica de MPU6050 (I2C) y sensores analógicos; buffers pequeños; ejecución frecuente (~10 Hz).
+* **8192B para processingTask**: cálculos de fusión ponderada, umbrales, alertas, manejo de buffer histórico; requiere más memoria para variables locales y operaciones.
+* **12288B para webTask**: manejo de servidor HTTP, JSON grande para histórico y rutas de descarga; Chart.js en la UI y lógica de serialización aumentan consumo de stack.
 
-> Los valores fueron **estimados** considerando consumo de memoria de bibliotecas y margen de seguridad ante overflows.
+> Los valores son **estimados** según el uso de bibliotecas y márgenes de seguridad para evitar desbordamiento de stack, siguiendo recomendaciones de [14] sobre diseño de sistemas multitarea en microcontroladores.
 
-### Mutex para protección de variables compartidas
+### 2. Prioridades y asignación de cores
+
+* **sensorTask**: prioridad alta (3) en Core 1 → lectura de sensores crítica para no perder datos.
+* **processingTask**: prioridad media (2) en Core 1 → procesamiento de datos inmediatamente después de la lectura.
+* **webTask**: prioridad baja (1) en Core 0 → atender peticiones HTTP sin bloquear sensores o cálculos.
+
+> Esta estrategia aprovecha la arquitectura **dual-core del ESP32**, evitando que tareas de baja prioridad interfieran con el sensado y la lógica crítica.
+
+### 3. Protección de variables compartidas con mutex
+
+Se utiliza un **mutex del tipo `portMUX_TYPE`**, propio de FreeRTOS en ESP32, para proteger el acceso concurrente a variables globales:
 
 ```cpp
 portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+
+// Ejemplo de uso:
+portENTER_CRITICAL(&mux);
+humedadPct = constrain(hum, 0, 100);
+portEXIT_CRITICAL(&mux);
 ```
 
-* Protege `humedadPct`, `lluviaPct`, `fusedScore`, `ultimoX/Y` y `history` durante lecturas concurrentes.
+Variables protegidas incluyen:
 
----
+* `humedadPct`, `lluviaPct` → leídas por sensorTask y processingTask.
+* `fusedScore`, `ultimoX/Y` → resultado de fusión, usado en LCD y webTask.
+* `history` → buffer circular de muestras históricas.
+
+> Esto garantiza **consistencia de datos** y evita condiciones de carrera, un principio fundamental de FreeRTOS en sistemas multitarea [14].
+
+### 4. Uso de temporizadores y periodicidad
+
+* **sensorTask**: usa `vTaskDelayUntil()` para lecturas precisas cada 100 ms.
+* **processingTask**: similar, pero cada 1 s para cálculo de métricas y alertas.
+* **webTask**: ciclo corto (`vTaskDelay(10)`) para atender peticiones HTTP sin bloquear otras tareas.
+
+> `vTaskDelayUntil()` asegura un **periodo constante** de ejecución, evitando acumulación de drift, tal como recomienda la documentación de FreeRTOS [14].
 
 ## Lógica de Fusión
 
