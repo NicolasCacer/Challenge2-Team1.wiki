@@ -119,10 +119,6 @@ El prototipo sigue estándares IEEE y buenas prácticas en ingeniería de hardwa
   - Distribución ordenada de módulos y documentación de operación.  
   Referencia: [3]
 
-## Esquema de Montaje físico
-
-<img width="800" height="500" alt="Montaje físico" src="https://github.com/user-attachments/assets/d9bf1870-929d-4ed3-9ed6-b2ad4bd7d99f" />
-
 - Buenas prácticas de protoboard/PCB:  
   - Minimizar cruces de cables.  
   - Mantener distancias cortas entre sensores y MCU.  
@@ -220,6 +216,30 @@ portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 | Humedad     | 0.20 |
 | Lluvia      | 0.15 |
 
+```cpp
+// Score combinado ponderado
+        float localFusedScore=WEIGHT_MOV*norm_mov+WEIGHT_INCL*norm_incl+WEIGHT_HUM*norm_hum+WEIGHT_LLU*norm_llu;
+
+        bool localAlertPrevent=false;
+        bool localAlertEmerg=false;
+
+        // Override: alerta si ≥2 sensores exceden límite de emergencia
+        if(OVERRIDE_SINGLE_SENSOR_EMERGENCY){
+            int sensoresFueraDeRango=0;
+            if(mov_metric>=UMBRAL_MOVIMIENTO_EMERGENCIA) sensoresFueraDeRango++;
+            if(angleTheta>UMBRAL_INCLINACION_EMERGENCIA) sensoresFueraDeRango++;
+            if(humedadPct>UMBRAL_HUMEDAD_EMERGENCIA) sensoresFueraDeRango++;
+            if(lluviaPct>UMBRAL_LLUVIA_EMERGENCIA) sensoresFueraDeRango++;
+            if(sensoresFueraDeRango>=2) localAlertEmerg=true;
+        }
+
+        // Evaluación final del fusedScore
+        if(!localAlertEmerg){
+            if(localFusedScore>=FUSION_UMBRAL_EMERGENCIA) localAlertEmerg=true;
+            else if(localFusedScore>=FUSION_UMBRAL_PREVENTIVO) localAlertPrevent=true;
+        }
+```
+
 * Score final (`fusedScore`) se compara con:
 
 ```cpp
@@ -233,20 +253,20 @@ FUSION_UMBRAL_EMERGENCIA = 0.75
 
 ## Tareas FreeRTOS
 
-### `sensorTask`
+### sensorTask
 
 * Frecuencia: 10 Hz (lectura MPU) y 1 Hz (humedad/lluvia).
 * Guarda lecturas en buffers circulares para suavizado.
 * Protege acceso a variables compartidas con `portENTER_CRITICAL(&mux)` / `portEXIT_CRITICAL(&mux)`.
 
-### `processingTask`
+### processingTask
 
 * Frecuencia: 1 Hz.
 * Calcula métricas normalizadas y puntaje fusionado.
 * Activa/desactiva LEDs y buzzer según nivel de alerta.
 * Actualiza LCD y almacena histórico en buffer circular protegido por mutex.
 
-### `webTask`
+### webTask
 
 * Core 0, prioridad baja para no afectar lectura/cálculo.
 * Maneja servidor HTTP con autenticación y rutas:
