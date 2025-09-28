@@ -68,5 +68,8 @@ Navega por las secciones de la wiki utilizando los enlaces anteriores para profu
 
 > [11] T. P. Gosteva and M. A. G. Moreno, "Análisis de variables físicas relacionadas con taludes de tierra," *Desarrollo e Innovación en Ingeniería*, no. 109, 2021.  
 
-> [12] E. Serna, *Desarrollo e innovación en ingeniería*, Antioquia: Instituto Antioqueño de Investigación, 2021.  
+> [12] E. Serna, *Desarrollo e innovación en ingeniería*, Antioquia: Instituto Antioqueño de Investigación, 2021.
+
+> [13] D. Sanan, L. Yang, Y. Zhao, Z. Xing y M. Hinchey, "Verifying FreeRTOS' Cyclic Doubly Linked List Implementation: From Abstract Specification to Machine Code," Proceedings of the 2015 20th International Conference on Engineering of Complex Computer Systems (ICECCS), Gold Coast, Australia, 2015, pp. 120–129, doi: 10.1109/ICECCS.2015.23
+.
 
