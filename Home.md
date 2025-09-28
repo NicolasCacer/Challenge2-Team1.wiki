@@ -76,6 +76,5 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
 > [13] D. Sanan, L. Yang, Y. Zhao, Z. Xing y M. Hinchey, "Verifying FreeRTOS' Cyclic Doubly Linked List Implementation: From Abstract Specification to Machine Code," Proceedings of the 2015 20th International Conference on Engineering of Complex Computer Systems (ICECCS), Gold Coast, Australia, 2015, pp. 120–129, doi: 10.1109/ICECCS.2015.23.
 
-> [14] Random Nerd Tutorials, "ESP32 with FreeRTOS (Arduino IDE) – Getting Started: Create Tasks," Random Nerd Tutorials, [Enlace](https://randomnerdtutorials.com/esp32-freertos-arduino-tasks/?utm_source=chatgpt.com)
-, accedido el 27 de septiembre de 2025.
+> [14] Random Nerd Tutorials, "ESP32 with FreeRTOS (Arduino IDE) – Getting Started: Create Tasks," Random Nerd Tutorials. https://randomnerdtutorials.com/esp32-freertos-arduino-tasks, accedido el 27 de septiembre de 2025.
 
