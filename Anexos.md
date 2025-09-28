@@ -95,6 +95,36 @@ UC5 .> UC1 : <<include>>
 @enduml
 ```
 
+### Diagrama de Actividades
+
+Ahora contempla envío de datos al tablero y desactivación remota.
+
+```
+@startuml 
+start 
+
+:Leer sensores; 
+:Aplicar lógica de fusión; 
+if (¿≥2 condiciones críticas?) then (Sí) 
+  :Activar alerta local (buzzer, LED, pantalla); 
+  :Enviar estado al servidor web; 
+else (No) 
+  :Continuar monitoreo; 
+endif
+
+:Actualizar tablero de control con datos; 
+
+if (¿Autoridad desactiva alerta?) then (Sí)
+  :Desactivar alerta remotamente; 
+else (No) 
+  :Mantener alerta activa; 
+endif 
+
+stop 
+@enduml
+
+```
+
 ### Diagrama de Secuencia
 
 Agregamos la interacción con el servidor web y autoridad.
