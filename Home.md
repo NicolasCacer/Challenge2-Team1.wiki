@@ -41,7 +41,11 @@ El sistema está diseñado para ser modular, escalable y autónomo, permitiendo 
 
 Navega por las secciones de la wiki utilizando los enlaces anteriores para profundizar en el desarrollo, implementación y validación del prototipo.
 
+# Video Resumen
 
+El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
+
+* [enlace video](https://www.youtube.com/)
 
 
 # Referencias
