@@ -1,7 +1,3 @@
-Perfecto, entonces podemos dejar el **espacio para la imagen del dashboard** en Markdown, con una breve descripción de los elementos que se ven. Aquí tienes la sección revisada y lista para copiar/pegar en tu documento:
-
----
-
 ## Configuración Experimental
 
 Para la implementación del sistema se utilizó un **microcontrolador ESP32 Devkit V1** conectado a los siguientes componentes:
@@ -67,12 +63,6 @@ El dashboard web se ejecuta en **webTask** y permite monitorear el sistema en ti
 
 El prototipo demostró **desempeño confiable y estable**, integrando sensores, procesamiento concurrente con FreeRTOS y un dashboard web local para monitoreo en tiempo real. La arquitectura modular permite futuras mejoras como:
 
-* Filtros de Kalman para fusión más precisa.
+* Filtros para fusión más precisa.
 * Blindaje eléctrico para sensores de humedad.
 * Optimización del consumo energético del ESP32 para prolongar autonomía.
-
----
-
-Si quieres, puedo hacer una versión final **más compacta**, combinando Configuración y Resultados en una sola sección, dejando el dashboard visual en el centro, para que sea más fácil de leer en tu documento Markdown.
-
-¿Quieres que haga esa versión?
