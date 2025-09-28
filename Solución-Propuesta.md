@@ -1,74 +1,80 @@
-# **Restricciones de diseño**
+# Restricciones de diseño
 
-**Técnicas:**
-- Microcontrolador permitido: ESP32, Intel Galileo, Arduino UNO (se descarta Raspberry Pi por restricción del reto).
-- Mínimo 3 señales independientes: inclinación, humedad del suelo y vibración.
-- Notificación **in situ**: alarma física (buzzer + luz LED) y pantalla LCD/OLED para visualización en tiempo real.
-- Sin uso de comunicación por red (Internet, WiFi, LoRa, etc.).
+Técnicas:
+- Microcontrolador permitido: ESP32 Devkit V1 (otras plataformas como Raspberry Pi están descartadas por las restricciones del challenge).  
+- Señales mínimas requeridas: inclinación (MPU6050), humedad del suelo (HW-080) y vibración (SW-420). Sensor de lluvia (YL-83) opcional.  
+- Notificación local obligatoria: buzzer y LEDs, más LCD 16x2 para visualización de estados en tiempo real.  
+- Uso de comunicación por red (WiFi) opcional únicamente para dashboard web local; la operación crítica de alertas debe funcionar de manera autónoma sin depender de Internet.  
 
-**Económicas:**
-- Bajo costo y fácil adquisición de componentes en el mercado local.
-- Prioridad por sensores y actuadores de bajo consumo y alta disponibilidad.
+Económicas:
+- Componentes de bajo costo y fácil adquisición local.  
+- Preferencia por sensores y actuadores de bajo consumo y alta disponibilidad en el mercado.  
 
-**Regulatorias:**
-- Cumplir normativas de seguridad eléctrica y manipulación de dispositivos electrónicos.
-- Uso de voltajes seguros (máximo 12V DC).
+Regulatorias:
+- Cumplimiento de normativas de seguridad eléctrica y manipulación de dispositivos electrónicos.  
+- Voltajes seguros (máximo 12 V DC) y protección mediante reguladores y fusibles.  
 
-**De espacio:**
-- Montaje compacto para poder instalar el prototipo en un área reducida (caja plástica estanca).
+De espacio:
+- Montaje compacto en caja estanca para instalación en áreas reducidas.  
 
-**Escalabilidad:**
-- Posibilidad de añadir más sensores (ej. presión de poros, temperatura) sin rediseñar toda la arquitectura.
-- Compatibilidad con almacenamiento local de datos para futuras integraciones.
+Escalabilidad:
+- Posibilidad de añadir sensores adicionales (poros, temperatura, lluvia) sin rediseñar toda la arquitectura.  
+- Compatibilidad con almacenamiento local de datos para futuras integraciones o análisis histórico.  
 
-**Temporales:**
+Temporales:
 - Diseño, armado y pruebas en un plazo de 2 semanas antes de la entrega (25/08/2025).
 
 ---
 
 # Arquitectura propuesta
 
-**Diagrama de bloques de hardware y software:**
+Diagrama de bloques de hardware y software:
 
-<img width="716" height="453" alt="image" src="https://github.com/user-attachments/assets/33a0e9aa-cad3-4bbd-9bcb-7a195a641a45" />
+<img width="716" height="453" alt="Diagrama de bloques" src="https://github.com/user-attachments/assets/33a0e9aa-cad3-4bbd-9bcb-7a195a641a45" />
 
-**Descripción:**
-- **Sensores:** miden inclinación (MPU6050), humedad del suelo (sensor capacitivo), vibración (SW-420) y opcional lluvia (YL-83).
-- **Microcontrolador:** procesa las señales y aplica la lógica de fusión.
-- **Actuadores:** buzzer y luz LED para alerta sonora y visual; LCD/OLED para mostrar valores.
-- **Alimentación:** batería recargable o adaptador de corriente.
+Descripción:
+- Sensores: MPU6050 para inclinación y vibración, HW-080 para humedad de suelo, YL-83 opcional para lluvia.  
+- Microcontrolador: ESP32 Devkit V1, ejecutando multitarea con FreeRTOS (sensorTask, processingTask y webTask) y aplicando lógica de fusión de señales.  
+- Actuadores: buzzer y LEDs para alertas físicas, LCD 16x2 para visualización en tiempo real.  
+- Alimentación: batería recargable o adaptador regulado.  
 
 ---
 
 # Desarrollo teórico modular
 
-El sistema se divide en 4 módulos principales:
+El sistema se divide en cuatro módulos principales:
 
-1. **Módulo de adquisición de datos:**  
-   - Lee datos en tiempo real de cada sensor.  
-   - Aplica filtrado básico para reducir ruido.
+1. Módulo de adquisición de datos:  
+   - Lectura periódica de sensores en sensorTask.  
+   - Almacenamiento en buffers circulares para suavizar ruido y variaciones rápidas.  
 
-2. **Módulo de procesamiento y lógica de fusión:**  
-   - Evalúa si cada variable excede su umbral predefinido.  
-   - Si **al menos 2 de 3 señales** cumplen condición → se activa alerta.
+2. Módulo de procesamiento y lógica de fusión:  
+   - Evaluación de valores frente a umbrales preventivos y de emergencia.  
+   - Fusión ponderada de sensores y mecanismo de override para alertas de emergencia si al menos dos señales exceden los límites críticos.  
 
-3. **Módulo de notificación local:**  
-   - Activa buzzer y LED de alerta.  
-   - Muestra en pantalla mensaje de riesgo y valores de sensores.
+3. Módulo de notificación local:  
+   - Control de buzzer y LEDs según nivel de alerta.  
+   - Actualización de LCD con mensajes dinámicos y valores de sensores.  
 
-4. **Módulo de alimentación y gestión de energía:**  
-   - Distribuye voltaje seguro a todos los componentes.  
-   - Garantiza operación continua.
+4. Módulo de comunicación y dashboard web:  
+   - webTask gestiona el dashboard embebido con datos históricos y exportación CSV.  
+   - Separación de prioridades mediante FreeRTOS asegura que la lectura de sensores y alertas físicas no se vean afectadas.  
+
+5. Módulo de alimentación y gestión de energía:  
+   - Distribución segura de voltaje.  
+   - Garantiza operación continua de todos los módulos.
 
 ---
 
 # Criterios de diseño
 
-- **Robustez:** minimizar falsas alarmas mediante lógica de fusión.
-- **Visibilidad:** alertas visuales y sonoras claramente perceptibles.
-- **Bajo consumo:** optimizar lectura de sensores y uso de actuadores.
-- **Facilidad de montaje:** uso de componentes modulares y cableado claro.
-- **Seguridad eléctrica:** voltajes bajos y aislamiento adecuado.
+- Robustez: minimizar falsas alarmas mediante buffers circulares, lógica de fusión y evaluación concurrente de múltiples señales.  
+- Visibilidad: alertas visuales y sonoras claramente perceptibles.  
+- Bajo consumo: optimización de lectura de sensores, tareas FreeRTOS y actuadores.  
+- Facilidad de montaje: componentes modulares y cableado organizado.  
+- Seguridad eléctrica: voltajes bajos, aislamiento y protección mediante fusibles y reguladores.  
+- Escalabilidad: arquitectura modular para incorporar nuevos sensores y almacenamiento de datos local.  
+- Confiabilidad en operación autónoma: la lógica crítica de alertas funciona sin depender de WiFi o Internet.  
 
 ---
 
@@ -76,132 +82,72 @@ El sistema se divide en 4 módulos principales:
 
 ## Diagrama de Caso de Uso
 
-<img width="521" height="338" alt="image_2025-08-11_152735311" src="https://github.com/user-attachments/assets/b866e8d0-8dd9-4793-a1d1-b2ebbb1068b1" />
+<img width="521" height="338" alt="Diagrama de caso de uso" src="https://github.com/user-attachments/assets/b866e8d0-8dd9-4793-a1d1-b2ebbb1068b1" />
 
 ## Diagrama de Actividades
 
-<img width="391" height="587" alt="Diagrama de Actividades Challenge IoT" src="https://github.com/user-attachments/assets/d24c5717-ef45-4067-86cf-5ed3a34e5138" />
+<img width="391" height="587" alt="Diagrama de actividades" src="https://github.com/user-attachments/assets/d24c5717-ef45-4067-86cf-5ed3a34e5138" />
 
 ## Diagrama de Secuencia
 
-<img width="889" height="443" alt="image" src="https://github.com/user-attachments/assets/b200ea68-0988-4ac1-9c9c-092f1d5adb66" />
+<img width="889" height="443" alt="Diagrama de secuencia" src="https://github.com/user-attachments/assets/b200ea68-0988-4ac1-9c9c-092f1d5adb66" />
 
 ## Diagrama de Componentes
 
-<img width="966" height="355" alt="image" src="https://github.com/user-attachments/assets/05fb33ce-1d8f-444c-ba39-f05dc64efe0f" />
+<img width="966" height="355" alt="Diagrama de componentes" src="https://github.com/user-attachments/assets/05fb33ce-1d8f-444c-ba39-f05dc64efe0f" />
 
 ---
 
 # Estándares de diseño
 
-El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ingeniería de hardware y software, con el fin de garantizar **seguridad, mantenibilidad, eficiencia y confiabilidad** en su implementación.
-
----
+El prototipo sigue estándares IEEE y buenas prácticas en ingeniería de hardware y software, asegurando seguridad, mantenibilidad, eficiencia y confiabilidad en entornos de monitoreo de taludes.
 
 ## Estándares de diseño – Hardware
 
-- **Normas de cableado:**  
-  Uso de colores estándar para las conexiones:  
+- Normas de cableado:  
   - Rojo = VCC  
   - Negro = GND  
   - Amarillo/Verde = señal  
-  > Referencia: [Normas y estándares de cableado estructurado](https://dspace.uazuay.edu.ec/bitstream/datos/2166/1/05286.pdf)
+  Referencia: IEEE Std 1100, y normas de cableado estructurado.  
 
----
+- Protección eléctrica:  
+  Reguladores de voltaje (ej. AMS1117 5V/3.3V) y fusibles.  
+  Referencia: IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.  
 
-- **Protección eléctrica:**  
-  Implementación de reguladores de voltaje (ej. AMS1117 5V/3.3V) y fusibles para proteger los componentes.  
-  > Referencia: [IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment](http://www2.elo.utfsm.cl/~ipd411/archivos/apuntes/Std%201100-2005_01638205.pdf)
-
----
-
-- **Montaje físico y selección de materiales:**  
-  Para asegurar que el prototipo sea robusto, funcional y adecuado para entornos reales, se adoptaron buenas prácticas de diseño físico basadas en literatura académica especializada en construcción de prototipos didácticos embebidos.
-
-  - **Compactibilidad y confiabilidad:** materiales ligeros y resistentes (ej. acrílico o aluminio) que permitan una estructura estable y duradera.  
-  - **Selección adecuada de materiales:** criterios técnicos, estéticos y de uso prolongado, evitando equipos frágiles o desechables.  
-  - **Distribución eficiente del espacio:** disposición ordenada de módulos (sensores, actuadores, MCU) para facilitar montaje y mantenimiento.  
-  - **Documentación y manual de operación:** guías claras para montaje, operación y mantenimiento.  
-
-  Estas buenas prácticas están respaldadas por Bohórquez et al. (2012), quienes destacan la importancia del montaje físico en prototipos autónomos utilizados en laboratorios de física.
-
-  > Referencia:  
-  > Bohórquez, L., Martínez, S., & Gallego, H. A. (2012). *Diseño y construcción de un prototipo autónomo para la práctica experimental de laboratorios de física*. Scientia et Technica, 17(52), 155–164. Universidad Tecnológica de Pereira. [Disponible en Redalyc](https://www.redalyc.org/pdf/849/84925149022.pdf)
+- Montaje físico y selección de materiales:  
+  - Materiales ligeros y resistentes (acrílico o aluminio) para estabilidad y durabilidad.  
+  - Distribución ordenada de módulos y documentación de operación.  
+  Referencia: Bohórquez, L., Martínez, S., & Gallego, H. A. (2012). *Diseño y construcción de un prototipo autónomo para la práctica experimental de laboratorios de física*. Scientia et Technica, 17(52), 155–164. Universidad Tecnológica de Pereira.  
 
 ## Esquema de Montaje físico
 
-<img width="800" height="500" alt="image" style="align:center" src="https://github.com/user-attachments/assets/d9bf1870-929d-4ed3-9ed6-b2ad4bd7d99f" />
+<img width="800" height="500" alt="Montaje físico" src="https://github.com/user-attachments/assets/d9bf1870-929d-4ed3-9ed6-b2ad4bd7d99f" />
 
----
-
-- **Buenas prácticas de PCB/Protoboard:**  
+- Buenas prácticas de protoboard/PCB:  
   - Minimizar cruces de cables.  
   - Mantener distancias cortas entre sensores y MCU.  
   - Separar líneas de señal de las de potencia.  
-  > Referencia: [IPC-2221 – Generic Standard on Printed Board Design](https://www-eng.lbl.gov/~shuman/NEXT/CURRENT_DESIGN/TP/MATERIALS/IPC-2221A(L).pdf)
+  Referencia: IPC-2221 – Generic Standard on Printed Board Design.  
 
 ---
 
 ## Estándares de diseño – Software
 
-El software fue diseñado siguiendo normas reconocidas en la industria de sistemas embebidos, garantizando seguridad, portabilidad y legibilidad.  
-La referencia principal fue **MISRA-C (MISC)**, adaptada al entorno de desarrollo en C++ sobre Arduino para ESP32.
+Se siguieron normas reconocidas en sistemas embebidos para seguridad, portabilidad y legibilidad, con especial atención al contexto del ESP32 y FreeRTOS. Referencia: MISRA-C adaptada a Arduino/ESP32.
 
----
+### MISRA-C / MISC (código embebido C/C++)
 
-### MISRA-C / MISC (para código embebido en C/C++)
-
-- **Uso de tipos explícitos:**  
-  Se emplean `uint8_t`, `int16_t`, `float` en lugar de tipos genéricos como `int` o `long`.  
-  Esto evita errores de portabilidad y asegura el mismo comportamiento en diferentes microcontroladores.
-
-- **Inicialización obligatoria de variables:**  
-  Todas las variables se inicializan antes de ser usadas (`ultimoX=0`, `acumulador=0`).  
-  Esto previene errores indeterminados por basura de memoria.
-
-- **Evitar dependencias ocultas:**  
-  Cada función recibe y devuelve información de forma explícita.  
-  Ejemplo: `calibrarSensores()` encapsula todo el proceso de calibración sin depender de variables externas no declaradas.
-
-- **Modularidad y responsabilidad única:**  
-  Cada bloque de lógica se separa en funciones independientes:  
-  - `calibrarSensores()`  
-  - `leerMPU()`  
-  - `actualizarLCD()`  
-  - `verificarUmbrales()`  
-  Esto facilita pruebas unitarias y depuración.
-
-- **Control de flujo claro:**  
-  No se emplean `goto`, bucles infinitos no controlados, ni anidaciones excesivas.  
-  El flujo principal en `loop()` es sencillo y cíclico.
-
----
+- Uso de tipos explícitos (`uint8_t`, `int16_t`, `float`).  
+- Inicialización obligatoria de variables antes de su uso.  
+- Modularidad y funciones con responsabilidad única.  
+- Control de flujo claro, evitando goto o bucles infinitos no controlados.  
 
 ### Buenas prácticas Arduino / ESP32
 
-- **No uso de `delay()`:**  
-  Se utiliza `millis()` para temporización no bloqueante, permitiendo que el sistema siga leyendo sensores y actualizando el LCD sin interrupciones.
+- Temporización con `millis()` para evitar bloqueos y permitir multitarea con FreeRTOS.  
+- Lecturas promediadas mediante buffers circulares de 10 muestras para cada sensor.  
+- Filtro complementario para acelerómetro y giroscopio:  
 
-- **Lecturas promediadas (filtro de ruido):**  
-  Se mantiene un buffer circular de 10 lecturas para cada sensor, promediando los valores antes de procesarlos.  
-  Esto elimina picos espurios y lecturas falsas.
-
-- **Filtro complementario:**  
-  - Acelerómetro: estabilidad en bajas frecuencias.  
-  - Giroscopio: respuesta en altas frecuencias.  
-  - Fórmula usada:  
-    ```
-    angulo = ALPHA * (angulo + gyro * dt) + (1 - ALPHA) * acc
-    ```
-  - Mejora la precisión de inclinación frente a ruido y drift.
-
-- **Consistencia de estilo:**  
-  - Constantes en mayúsculas: `UMBRAL_INCLINACION_EMERGENCIA`.  
-  - Pines con prefijo `PIN_`: `PIN_LED_VERDE`, `PIN_BUZZER`.  
-  - Variables en camelCase: `hayMovimiento`, `ultimoX`.  
-  - Funciones con verbos en infinitivo: `leerMPU()`, `calibrarSensores()`.
-
----
 
 # Implementación del Código Fuente
 
