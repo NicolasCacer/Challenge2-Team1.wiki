@@ -65,7 +65,7 @@ package "Tablero de Control\n(Servidor Web Embebido)" {
 
 ### Diagrama de Caso de Uso
 
-Incluye al **técnico local** y a la ****autoridad remota vía WLAN**.
+Incluye al **técnico local** y a la **autoridad remota vía WLAN**.
 
 ```
 @startuml
