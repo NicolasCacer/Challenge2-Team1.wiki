@@ -1,8 +1,12 @@
-## Codigos Diagramas UML
+En esta sección se incluyen los diagramas UML del sistema, junto con los **datasheets** de los principales componentes electrónicos utilizados y documentos de apoyo consultados durante el desarrollo del proyecto.
+
+---
+
+## Diagramas UML
 
 ### Diagrama de bloques
 
-Ahora incluye el servidor web embebido y el acceso vía WLAN.
+Incluye el **servidor web embebido** y el acceso vía WLAN.  
 
 ```
 @startuml
@@ -61,7 +65,7 @@ package "Tablero de Control\n(Servidor Web Embebido)" {
 
 ### Diagrama de Caso de Uso
 
-Incluye ahora a la Autoridad Local vía WLAN además del técnico.
+Incluye al **técnico local** y a la ****autoridad remota vía WLAN**.
 
 ```
 @startuml
@@ -97,7 +101,7 @@ UC5 .> UC1 : <<include>>
 
 ### Diagrama de Actividades
 
-Ahora contempla envío de datos al tablero y desactivación remota.
+Ahora contempla el **envío de datos al tablero** y la **desactivación remota**.
 
 ```
 @startuml 
@@ -127,7 +131,7 @@ stop
 
 ### Diagrama de Secuencia
 
-Agregamos la interacción con el servidor web y autoridad.
+Incluye la interacción con el **servidor web embebido** y la **autoridad en WLAN**.
 
 ```
 @startuml
@@ -163,7 +167,7 @@ MCU -> Actuadores : Apagar señales
 
 ### Diagrama de Componentes
 
-Ahora se añade explícitamente el servidor web embebido y cliente en WLAN.
+Ahora se añade explícitamente el **servidor web embebido** y **cliente en WLAN**.
 
 ```
 @startuml
