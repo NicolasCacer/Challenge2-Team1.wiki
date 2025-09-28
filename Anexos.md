@@ -15,7 +15,7 @@ skinparam componentStyle rectangle
 package "Sensores" {
   [Sensor de Humedad\n(Capacitivo)]
   [Sensor de Inclinación y Vibración\n(MPU6050 - Acelerómetro)]
-  [Sensor de Lluvia\n(YL-83)]
+  [Sensor de Lluvia\n(MH-RD)]
 }
 
 [Microcontrolador\nESP32]
@@ -43,7 +43,7 @@ package "Tablero de Control\n(Servidor Web Embebido)" {
 ' Conexiones Sensores → Microcontrolador
 [Sensor de Humedad\n(Capacitivo)] --> [Microcontrolador\nESP32]
 [Sensor de Inclinación y Vibración\n(MPU6050 - Acelerómetro)] --> [Microcontrolador\nESP32]
-[Sensor de Lluvia\n(YL-83)] --> [Microcontrolador\nESP32]
+[Sensor de Lluvia\n(MH-RD)] --> [Microcontrolador\nESP32]
 
 ' MCU → lógica → actuadores
 [Microcontrolador\nESP32] --> [Algoritmo de Evaluación\n(Condiciones de alerta)]
@@ -181,7 +181,7 @@ package "Sistema de Alerta Temprana" {
 
   component "Sensor de Inclinación y Vibración\n(MPU6050)" as SensorMPU
   component "Sensor de Humedad\n(Capacitivo)" as SensorHum
-  component "Sensor de Lluvia\n(YL-83)" as SensorLluvia
+  component "Sensor de Lluvia\n(MH-RD)" as SensorLluvia
 
   component "Buzzer" as Buzzer
   component "Luz LED" as LED
