@@ -94,7 +94,7 @@ El sistema se divide en cinco módulos principales:
 
 ## Diagrama de Componentes
 
-<img width="1312" height="402" alt="image" src="https://github.com/user-attachments/assets/d0873aa7-7b5d-44e3-9871-ce4e98f412be" />
+<img width="1312" height="402" alt="image" src="https://github.com/user-attachments/assets/a6a33a53-38a0-4a6d-9362-c531d25eca0c" />
 
 ---
 
