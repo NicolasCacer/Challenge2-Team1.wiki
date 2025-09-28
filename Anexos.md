@@ -2,6 +2,8 @@
 
 ### Diagrama de bloques
 
+Ahora incluye el servidor web embebido y el acceso vía WLAN.
+
 ```
 @startuml
 skinparam componentStyle rectangle
@@ -53,22 +55,28 @@ package "Tablero de Control\n(Servidor Web Embebido)" {
 [Fuente de Energía\n(Batería / Adaptador)] --> [Buzzer]
 [Fuente de Energía\n(Batería / Adaptador)] --> [Luz LED]
 [Fuente de Energía\n(Batería / Adaptador)] --> [Pantalla LCD/OLED]
+
 @enduml
 ```
 
 ### Diagrama de Caso de Uso
+
+Incluye ahora a la Autoridad Local vía WLAN además del técnico.
 
 ```
 @startuml
 left to right direction
 
 actor "Técnico / Usuario local" as Usuario
+actor "Autoridad Local\n(PC/Móvil en WLAN)" as Autoridad
 
 rectangle "Sistema de Alerta Temprana" {
   usecase "Leer sensores" as UC1
   usecase "Evaluar condiciones" as UC2
   usecase "Activar alerta" as UC3
-  usecase "Desactivar alerta" as UC4
+  usecase "Desactivar alerta\n(local o remoto)" as UC4
+  usecase "Visualizar tablero de control" as UC5
+  usecase "Consultar históricos" as UC6
 }
 
 Usuario --> UC1
@@ -76,99 +84,98 @@ Usuario --> UC2
 Usuario --> UC3
 Usuario --> UC4
 
+Autoridad --> UC5
+Autoridad --> UC6
+Autoridad --> UC4
+
 UC3 .> UC1 : <<include>>
 UC3 .> UC2 : <<include>>
 UC4 .> UC2 : <<include>>
-@enduml
-
-```
-
-### Diagrama de Actividades
-
-```
-@startuml 
-start 
-
-:Leer sensores; 
-:Aplicar lógica de fusión; 
-if (¿2 de 3 condiciones críticas?) then (Sí) 
-  :Activar alerta; 
-  :Encender buzzer; 
-  :Encender luz; 
-  :Mostrar mensaje en pantalla; 
-else (No) 
-  :Continuar monitoreo; 
-endif
-
-if (¿Condiciones seguras?) then (Sí)
-  :Desactivar alerta; 
-else (No) 
-  :Mantener alerta; 
-endif 
-
-stop 
+UC5 .> UC1 : <<include>>
 @enduml
 ```
 
 ### Diagrama de Secuencia
 
+Agregamos la interacción con el servidor web y autoridad.
+
 ```
 @startuml
-actor "Técnico / Usuario local" as Usuario
-participant "Módulo Sensores" as Sensores
+actor "Técnico local" as Usuario
+actor "Autoridad Local\n(vía WLAN)" as Autoridad
+participant "Sensores" as Sensores
 participant "Microcontrolador\n(Lógica de fusión)" as MCU
-participant "Actuadores\n(Buzzer/Luz/Pantalla)" as Actuadores
+participant "Actuadores\n(Buzzer/LED/Pantalla)" as Actuadores
+participant "Servidor Web Embebido\n(Tablero de Control)" as Web
 
 Usuario -> Sensores : Inicia monitoreo
-Sensores -> MCU : Enviar datos de inclinación, humedad, vibración y lluvia
+Sensores -> MCU : Envía datos (humedad, inclinación, lluvia, vibración)
 MCU -> MCU : Evaluar condiciones críticas
 
-alt 2 o más condiciones críticas
-    MCU -> Actuadores : Activar alerta
-    Actuadores -> Usuario : Notificar riesgo
+alt Condiciones críticas
+    MCU -> Actuadores : Activar alerta local
+    Actuadores -> Usuario : Señales visuales/sonoras
+    MCU -> Web : Publicar estado de alerta
+    Web -> Autoridad : Notificar evento en tablero
 else Condiciones normales
-    MCU -> Actuadores : Mantener estado
+    MCU -> Actuadores : Estado normal
+    MCU -> Web : Actualizar datos de sensores
 end
 
-Usuario -> Actuadores : Verifica y confirma estado
+Autoridad -> Web : Consulta tablero
+Autoridad -> Web : Desactiva alerta
+Web -> MCU : Comando desactivar
+MCU -> Actuadores : Apagar señales
+
 @enduml
 
 ```
 
 ### Diagrama de Componentes
 
+Ahora se añade explícitamente el servidor web embebido y cliente en WLAN.
+
 ```
 @startuml
 package "Sistema de Alerta Temprana" {
   
-  [Microcontrolador\n(ESP32 / Arduino UNO)] as MCU
+  [Microcontrolador ESP32] as MCU
   [Módulo Sensores] as Sensores
   [Módulo Actuadores] as Actuadores
   [Módulo Alimentación] as Alimentacion
-  [Pantalla LCD/OLED] as Pantalla
+  [Servidor Web Embebido\n(Tablero de Control)] as Web
 
   component "Sensor de Inclinación y Vibración\n(MPU6050)" as SensorMPU
   component "Sensor de Humedad\n(Capacitivo)" as SensorHum
+  component "Sensor de Lluvia\n(YL-83)" as SensorLluvia
 
   component "Buzzer" as Buzzer
   component "Luz LED" as LED
+  component "Pantalla LCD/OLED" as Pantalla
 }
 
-' Conexiones de sensores al microcontrolador
+actor "Autoridad Local\n(PC/Móvil en WLAN)" as Autoridad
+
+' Conexiones sensores → MCU
 SensorMPU --> MCU
 SensorHum --> MCU
 SensorLluvia --> MCU
 
-' Conexiones del microcontrolador a actuadores
+' Conexiones MCU → Actuadores
 MCU --> Buzzer
 MCU --> LED
 MCU --> Pantalla
 
-' Alimentación a todos los módulos
+' MCU → Web
+MCU --> Web
+Autoridad --> Web
+
+' Alimentación
 Alimentacion --> MCU
 Alimentacion --> Buzzer
 Alimentacion --> LED
 Alimentacion --> Sensores
+
 @enduml
 
 ```
