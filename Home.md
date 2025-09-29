@@ -47,6 +47,12 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
 * [Enlace video Youtube](https://youtu.be/3LgHLmfb-wU)
 
+### Actas de reuniones
+
+* [Acta_de_Reunion_3.pdf](Acta de Reunión No 3.pdf)
+* [Acta_de_Reunion_2.pdf](Acta de Reunión No 2.pdf)
+* [Acta_de_Reunion_1.pdf](Acta de Reunión No 1.pdf)
+
 
 # Referencias
 
