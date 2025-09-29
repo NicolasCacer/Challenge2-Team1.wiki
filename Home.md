@@ -51,7 +51,7 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
 * [Acta_de_Reunion_3.pdf](https://github.com/NicolasCacer/Challenge2-Team1/blob/7607e93f104f4fecc81f08561a3e4f4c12eacf2e/Acta_de_Reuni%C3%B3n_No_3.pdf)
 * [Acta_de_Reunion_2.pdf](https://github.com/NicolasCacer/Challenge2-Team1/blob/7607e93f104f4fecc81f08561a3e4f4c12eacf2e/Acta%20de%20Reuni%C3%B3n%20No%202.pdf)
-* [Acta_de_Reunion_1.pdf](https://github.com/user-attachments/files/21961415/Acta_de_Reunión_No_3.pdf)
+* [Acta_de_Reunion_1.pdf](Acta de Reunión No 1.pdf)
 
 
 # Referencias
